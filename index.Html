@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema PV Pro - Diseño Visual</title>
+    <style>
+        :root { 
+            --bg-dark: #050505; 
+            --card-bg: #0d140e; 
+            --primary-green: #2ecc71; 
+            --accent-gasto: #1abc9c;
+            --text-light: #e0e0e0;
+            --danger: #e74c3c;
+            --warning: #f1c40f;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            background: radial-gradient(circle at center, #0f1f14 0%, #050505 100%);
+            color: var(--text-light);
+            margin: 0;
+            padding-bottom: 50px;
+            min-height: 100vh;
+        }
+
+        .logo-container { position: absolute; top: 15px; left: 15px; z-index: 1001; }
+        .app-logo { height: 60px; filter: drop-shadow(0 0 8px rgba(46, 204, 113, 0.2)); }
+
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark); display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .login-card {
+            background: var(--card-bg); padding: 40px; border-radius: 15px;
+            border: 1px solid var(--primary-green); text-align: center; width: 320px;
+        }
+
+        #main-content { display: none; padding: 20px; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .container { max-width: 1200px; margin: auto; }
+        .header-system { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 25px; margin-top: 20px; }
+
+        .card { 
+            background: var(--card-bg); padding: 20px; border-radius: 12px; 
+            border: 1px solid #1a2e21; margin-bottom: 20px;
+        }
+        
+        button { 
+            padding: 12px; border: none; border-radius: 6px; 
+            cursor: pointer; font-weight: bold; transition: var(--transition);
+        }
+        .btn-vale { background: var(--primary-green); color: #000; }
+        .btn-gasto { background: var(--accent-gasto); color: #000; }
+        .btn-del { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 5px 8px; }
+        .btn-edit { background: transparent; color: var(--warning); border: 1px solid var(--warning); padding: 5px 8px; margin-right: 5px; }
+
+        input, select { 
+            width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px;
+            border: 1px solid #1a2e21; background: #050a06; color: #fff; box-sizing: border-box;
+        }
+
+        .search-box { margin-bottom: 20px; }
+        .search-box input { border-color: var(--primary-green); padding-left: 15px; font-size: 1rem; }
+
+        .tabs-nav { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { background: #1a2e21; color: #777; flex: 1; }
+        .tab-btn.active { background: var(--primary-green); color: #000; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .historial-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .tabla-box { background: var(--card-bg); padding: 15px; border-radius: 12px; border: 1px solid #1a2e21; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 400px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #1a2e21; font-size: 0.85rem; }
+        
+        .status-pill { padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; }
+        .status-Pendiente { background: rgba(241, 196, 15, 0.2); color: var(--warning); }
+        .status-Aprobado { background: rgba(46, 204, 113, 0.2); color: var(--primary-green); }
+
+        @media (max-width: 1000px) {
+            .historial-grid { grid-template-columns: 1fr; }
+            .grid-stats { grid-template-columns: 1fr !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="logo-container">
+    <img src="image_0.png" alt="Logo" class="app-logo">
+</div>
+
+<div id="login-overlay">
+    <div class="login-card">
+        <h2 style="color: var(--primary-green);">SISTEMA PV</h2>
+        <input type="password" id="pass-input" placeholder="Contraseña" onkeypress="if(event.key==='Enter') validarAcceso()">
+        <button class="btn-vale" onclick="validarAcceso()" style="width:100%; margin-top:10px;">ENTRAR</button>
+        <p id="error-msg" style="color: var(--danger); display: none; margin-top:10px;">Acceso Denegado</p>
+    </div>
+</div>
+
+<div id="main-content">
+    <div class="container">
+        <div class="header-system">
+            <button class="btn-vale" style="width:auto" onclick="exportarTodo()">📥 Descargar Reporte Dividido</button>
+            <button class="btn-del" style="width:auto" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+
+        <div class="grid-stats" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;">
+            <div class="card" style="border-top: 4px solid var(--primary-green);">
+                <small>TOTAL VALES</small>
+                <h2 id="total-vales" style="color: var(--primary-green); margin:5px 0;">$0.00</h2>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--accent-gasto);">
+                <small>TOTAL GASTOS</small>
+                <h2 id="total-gastos" style="color: var(--accent-gasto); margin:5px 0;">$0.00</h2>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--warning);">
+                <small>SALDO PENDIENTE</small>
+                <h2 id="total-diferencia" style="color: var(--warning); margin:5px 0;">$0.00</h2>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="buscador" placeholder="🔍 Filtrar registros en ambas tablas..." onkeyup="filtrarTablas()">
+        </div>
+
+        <div class="tabs-nav">
+            <button class="tab-btn active" id="btn-vale" onclick="switchTab('vale')">🎫 REGISTRAR NUEVO VALE</button>
+            <button class="tab-btn" id="btn-gasto" onclick="switchTab('gasto')">🧾 REGISTRAR NUEVO GASTO</button>
+        </div>
+
+        <div id="cont-vale" class="tab-content active">
+            <div class="card">
+                <input type="hidden" id="edit-id-vale">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="date" id="v-fecha">
+                    <input type="text" id="v-autorizado" placeholder="Autoriza">
+                </div>
+                <input type="text" id="v-entregado" placeholder="Persona que recibe">
+                <input type="text" id="v-concepto" placeholder="Concepto del Vale">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="number" id="v-importe" placeholder="Importe $">
+                    <select id="v-estado">
+                        <option value="Pendiente">🟡 Pendiente</option>
+                        <option value="Aprobado">🟢 Aprobado</option>
+                    </select>
+                </div>
+                <button class="btn-vale" id="btn-save-vale" onclick="registrar('vale')" style="width:100%; margin-top:10px;">GUARDAR VALE</button>
+            </div>
+        </div>
+
+        <div id="cont-gasto" class="tab-content">
+            <div class="card">
+                <input type="hidden" id="edit-id-gasto">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="date" id="g-fecha">
+                    <input type="text" id="g-autorizado" placeholder="Autoriza">
+                </div>
+                <input type="text" id="g-nombre" placeholder="Persona que comprueba">
+                <input type="text" id="g-concepto" placeholder="Concepto del Gasto">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <input type="number" id="g-importe" placeholder="Importe $">
+                    <input type="text" id="g-recibido" placeholder="Cajero que recibe">
+                </div>
+                <button class="btn-gasto" id="btn-save-gasto" onclick="registrar('gasto')" style="width:100%; margin-top:10px;">GUARDAR GASTO</button>
+            </div>
+        </div>
+
+        <div class="historial-grid">
+            <div class="tabla-box">
+                <h3 style="color: var(--primary-green); border-bottom: 1px solid #1a2e21; padding-bottom: 10px;">📋 TABLA DE VALES</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Persona</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="body-vales"></tbody>
+                </table>
+            </div>
+
+            <div class="tabla-box">
+                <h3 style="color: var(--accent-gasto); border-bottom: 1px solid #1a2e21; padding-bottom: 10px;">📋 TABLA DE GASTOS</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Persona</th>
+                            <th>Monto</th>
+                            <th>Recibió</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="body-gastos"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CLAVE = "Ctroldegasto0012";
+    const formatter = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+
+    window.onload = () => {
+        if(sessionStorage.getItem('acceso_pv') === 'true') mostrarSistema();
+        actualizarTodo();
+        resetFechas();
+    };
+
+    function validarAcceso() {
+        if(document.getElementById('pass-input').value === CLAVE) {
+            sessionStorage.setItem('acceso_pv', 'true');
+            mostrarSistema();
+        } else {
+            document.getElementById('error-msg').style.display = 'block';
+        }
+    }
+
+    function mostrarSistema() {
+        document.getElementById('login-overlay').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+    }
+
+    function cerrarSesion() { sessionStorage.clear(); location.reload(); }
+    function resetFechas() { 
+        const hoy = new Date().toISOString().split('T')[0];
+        document.querySelectorAll('input[type="date"]').forEach(i => i.value = hoy);
+    }
+
+    function switchTab(t) {
+        document.querySelectorAll('.tab-btn, .tab-content').forEach(el => el.classList.remove('active'));
+        document.getElementById('btn-' + t).classList.add('active');
+        document.getElementById('cont-' + t).classList.add('active');
+    }
+
+    function registrar(tipo) {
+        const key = `dvp_${tipo}s`;
+        const prefijo = tipo === 'vale' ? 'v-' : 'g-';
+        const editId = document.getElementById(`edit-id-${tipo}`).value;
+        
+        const registro = {
+            id: editId ? parseInt(editId) : Date.now(),
+            fecha: document.getElementById(prefijo+'fecha').value,
+            persona: document.getElementById(tipo === 'vale' ? 'v-entregado' : 'g-nombre').value,
+            concepto: document.getElementById(prefijo+'concepto').value,
+            importe: parseFloat(document.getElementById(prefijo+'importe').value) || 0,
+            extra: document.getElementById(tipo === 'vale' ? 'v-estado' : 'g-recibido').value,
+            aut: document.getElementById(prefijo+'autorizado').value
+        };
+
+        if(!registro.persona || registro.importe <= 0) return alert("Completa los campos");
+
+        let data = JSON.parse(localStorage.getItem(key)) || [];
+        if(editId) {
+            data = data.map(r => r.id === registro.id ? registro : r);
+            document.getElementById(`btn-save-${tipo}`).innerText = `GUARDAR ${tipo.toUpperCase()}`;
+            document.getElementById(`edit-id-${tipo}`).value = "";
+        } else {
+            data.unshift(registro);
+        }
+
+        localStorage.setItem(key, JSON.stringify(data));
+        limpiarCampos(tipo);
+        actualizarTodo();
+    }
+
+    function editar(tipo, id) {
+        const data = JSON.parse(localStorage.getItem(`dvp_${tipo}s`)) || [];
+        const r = data.find(x => x.id === id);
+        switchTab(tipo);
+        const p = tipo === 'vale' ? 'v-' : 'g-';
+        document.getElementById(`edit-id-${tipo}`).value = r.id;
+        document.getElementById(p+'fecha').value = r.fecha;
+        document.getElementById(tipo === 'vale' ? 'v-entregado' : 'g-nombre').value = r.persona;
+        document.getElementById(p+'concepto').value = r.concepto;
+        document.getElementById(p+'importe').value = r.importe;
+        document.getElementById(tipo === 'vale' ? 'v-estado' : 'g-recibido').value = r.extra;
+        document.getElementById(p+'autorizado').value = r.aut;
+        document.getElementById(`btn-save-${tipo}`).innerText = "ACTUALIZAR DATOS";
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function eliminar(tipo, id) {
+        if(confirm("¿Eliminar este ticket?")) {
+            const key = `dvp_${tipo}s`;
+            let data = JSON.parse(localStorage.getItem(key)) || [];
+            localStorage.setItem(key, JSON.stringify(data.filter(r => r.id !== id)));
+            actualizarTodo();
+        }
+    }
+
+    function filtrarTablas() {
+        let f = document.getElementById('buscador').value.toLowerCase();
+        document.querySelectorAll('tbody tr').forEach(tr => {
+            tr.style.display = tr.innerText.toLowerCase().includes(f) ? '' : 'none';
+        });
+    }
+
+    function actualizarTodo() {
+        const v = JSON.parse(localStorage.getItem('dvp_vales')) || [];
+        const g = JSON.parse(localStorage.getItem('dvp_gastos')) || [];
+        
+        const sum = (arr) => arr.reduce((a, b) => a + b.importe, 0);
+        document.getElementById('total-vales').innerText = formatter.format(sum(v));
+        document.getElementById('total-gastos').innerText = formatter.format(sum(g));
+        document.getElementById('total-diferencia').innerText = formatter.format(sum(v) - sum(g));
+
+        document.getElementById('body-vales').innerHTML = v.map(r => `
+            <tr>
+                <td>${r.fecha.split('-').reverse().join('/')}</td>
+                <td><b>${r.persona}</b><br><small>${r.concepto}</small></td>
+                <td style="color:var(--primary-green)">${formatter.format(r.importe)}</td>
+                <td><span class="status-pill status-${r.extra}">${r.extra}</span></td>
+                <td>
+                    <button class="btn-edit" onclick="editar('vale', ${r.id})">✏️</button>
+                    <button class="btn-del" onclick="eliminar('vale', ${r.id})">🗑️</button>
+                </td>
+            </tr>
+        `).join('');
+
+        document.getElementById('body-gastos').innerHTML = g.map(r => `
+            <tr>
+                <td>${r.fecha.split('-').reverse().join('/')}</td>
+                <td><b>${r.persona}</b><br><small>${r.concepto}</small></td>
+                <td style="color:var(--accent-gasto)">${formatter.format(r.importe)}</td>
+                <td><small>${r.extra}</small></td>
+                <td>
+                    <button class="btn-edit" onclick="editar('gasto', ${r.id})">✏️</button>
+                    <button class="btn-del" onclick="eliminar('gasto', ${r.id})">🗑️</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function limpiarCampos(tipo) {
+        document.querySelectorAll(`#cont-${tipo} input`).forEach(i => i.type !== 'date' ? i.value = '' : null);
+        resetFechas();
+    }
+
+    function exportarTodo() {
+        const v = JSON.parse(localStorage.getItem('dvp_vales')) || [];
+        const g = JSON.parse(localStorage.getItem('dvp_gastos')) || [];
+        
+        let csv = "\uFEFF*** REPORTE DE VALES PENDIENTES/APROBADOS ***\n";
+        csv += "Fecha,Nombre,Concepto,Importe,Estado,Autoriza\n";
+        v.forEach(r => csv += `${r.fecha},${r.persona},${r.concepto},${r.importe},${r.extra},${r.aut}\n`);
+        
+        csv += "\n\n*** REPORTE DE GASTOS COMPROBADOS ***\n";
+        csv += "Fecha,Nombre,Concepto,Importe,Recibido Por,Autoriza\n";
+        g.forEach(r => csv += `${r.fecha},${r.persona},${r.concepto},${r.importe},${r.extra},${r.aut}\n`);
+        
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+        link.download = `Caja_DVP_Dividida_${new Date().toISOString().slice(0,10)}.csv`;
+        link.click();
+    }
+</script>
+</body>
+</html>
